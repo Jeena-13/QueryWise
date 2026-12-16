@@ -1,0 +1,8 @@
+
+fastapi  #for handing API requests, response and routing
+
+uvicorn[standard]  #runs our FastAPI application and handles incoming HTTP requests.
+
+pytest  #for writing and running tests
+
+httpx2  #for making HTTP requests in tests
