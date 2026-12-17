@@ -6,3 +6,13 @@ uvicorn[standard]  #runs our FastAPI application and handles incoming HTTP reque
 pytest  #for writing and running tests
 
 httpx2  #for making HTTP requests in tests
+
+# Database
+SQLAlchemy>=2.0,<3.0
+psycopg[binary]>=3.2,<4.0
+
+# Environment configuration
+python-dotenv>=1.0,<2.0
+
+# Database migrations
+alembic>=1.20,<2.0
