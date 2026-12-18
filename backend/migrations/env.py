@@ -1,23 +1,20 @@
-
 from logging.config import fileConfig
 
 from alembic import context
 
 from backend.app.db.base import Base
-from backend.app.db.session import engine
+from backend.app.db.migration import migration_engine
 from backend.app.models import User  # Register models with metadata
 
 
-# Access Alembic configuration
+# Alembic configuration
 config = context.config
 
-
-# Configure Python logging
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 
-# Tell Alembic which SQLAlchemy metadata to track
+# Metadata containing all SQLAlchemy models
 target_metadata = Base.metadata
 
 
@@ -25,7 +22,7 @@ def run_migrations_offline() -> None:
     """Run migrations without creating a database connection."""
 
     context.configure(
-        url=engine.url.render_as_string(hide_password=True),
+        url=migration_engine.url.render_as_string(hide_password=True),
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -37,9 +34,9 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    """Run migrations using an active database connection."""
+    """Run migrations using a live database connection."""
 
-    with engine.connect() as connection:
+    with migration_engine.connect() as connection:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,

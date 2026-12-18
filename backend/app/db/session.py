@@ -7,23 +7,30 @@ from backend.app.core.config import (
     DB_HOST,
     DB_PORT,
     DB_NAME,
-    DB_USER,
-    DB_PASSWORD,
+    APP_DB_USER,
+    APP_DB_PASSWORD,
 )
 
 
-# Build the database connection URL safely
+# Validate application database credentials
+if not APP_DB_USER or not APP_DB_PASSWORD:
+    raise RuntimeError(
+        "Application database credentials are missing."
+    )
+
+
+# Build the application database URL
 DATABASE_URL = URL.create(
     drivername="postgresql+psycopg",
-    username=DB_USER,
-    password=DB_PASSWORD,
+    username=APP_DB_USER,
+    password=APP_DB_PASSWORD,
     host=DB_HOST,
     port=DB_PORT,
     database=DB_NAME,
 )
 
 
-# Create the SQLAlchemy engine
+# Create the application database engine
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
@@ -31,9 +38,9 @@ engine = create_engine(
 )
 
 
-# Create database sessions
+# Create database sessions for FastAPI
 SessionLocal = sessionmaker(
     bind=engine,
     autoflush=False,
-    autocommit=False,
+    expire_on_commit=True,
 )
