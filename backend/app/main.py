@@ -1,4 +1,4 @@
-
+from backend.app.api.auth import router as auth_router
 # Import FastAPI to create API endpoints and handle HTTP requests and responses.
 from fastapi import FastAPI
 
@@ -8,7 +8,6 @@ app = FastAPI(
     description="AI-Powered Text-to-SQL Interface with Guardrails and Hallucination Detection",
     version="0.1.0"
 )
-
 
 @app.get("/")
 def home():
@@ -25,3 +24,10 @@ def health_check():
         "status": "healthy",
         "project": "QueryWise"
     }
+
+# Include the authentication router for user registration and login endpoints.
+app.include_router(
+    auth_router,
+    prefix="/auth",
+    tags=["Authentication"]
+)
