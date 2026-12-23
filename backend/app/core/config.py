@@ -25,3 +25,16 @@ APP_DB_PASSWORD = os.getenv("APP_DB_PASSWORD")
 # Database migration credentials
 MIGRATION_DB_USER = os.getenv("MIGRATION_DB_USER")
 MIGRATION_DB_PASSWORD = os.getenv("MIGRATION_DB_PASSWORD")
+
+# JWT authentication configuration
+JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+
+JWT_ACCESS_TOKEN_EXPIRE_MINUTES = int(
+    os.getenv("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", "30")
+)
+
+if not JWT_SECRET_KEY or len(JWT_SECRET_KEY) < 32:
+    raise RuntimeError(
+        "JWT_SECRET_KEY is missing or too short. "
+        "Check your project's .env file."
+    )

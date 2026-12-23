@@ -1,3 +1,12 @@
+from backend.app.api.dependencies import get_current_user
+from backend.app.models.user import User
+from fastapi.security import OAuth2PasswordRequestForm
+
+from backend.app.schemas.token import Token
+from backend.app.services.auth_service import (
+    authenticate_user,
+    login_user,
+)
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -54,3 +63,44 @@ def register(
             status_code=status.HTTP_409_CONFLICT,
             detail="This registration conflicts with an existing record."
         )
+@router.post(
+    "/login",
+    response_model=Token
+)
+def login(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db)
+):
+    """
+    Authenticate a user and return a JWT access token.
+    """
+
+    user = authenticate_user(
+        db,
+        form_data.username,
+        form_data.password
+    )
+
+    # Reject invalid credentials
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+
+    # Generate an access token
+    return login_user(user)
+
+@router.get(
+    "/me",
+    response_model=UserResponse
+)
+def get_my_profile(
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Return the profile of the currently authenticated user.
+    """
+
+    return current_user
