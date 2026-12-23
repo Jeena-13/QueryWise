@@ -88,3 +88,62 @@ def test_register_endpoint_rejects_duplicate_email():
 
     finally:
         cleanup_test_user(email)
+def test_login_endpoint_returns_access_token():
+    email = f"{uuid4().hex}@example.com"
+    password = "QueryWiseTest123!"
+
+    try:
+        registration = client.post(
+            "/auth/register",
+            json={
+                "email": email,
+                "full_name": "Login Test User",
+                "password": password
+            }
+        )
+
+        assert registration.status_code == 201
+
+        response = client.post(
+            "/auth/login",
+            data={
+                "username": email,
+                "password": password
+            }
+        )
+
+        assert response.status_code == 200
+        assert response.json()["access_token"]
+        assert response.json()["token_type"] == "bearer"
+
+    finally:
+        cleanup_test_user(email)
+
+
+def test_login_endpoint_rejects_wrong_password():
+    email = f"{uuid4().hex}@example.com"
+
+    try:
+        registration = client.post(
+            "/auth/register",
+            json={
+                "email": email,
+                "full_name": "Login Test User",
+                "password": "QueryWiseTest123!"
+            }
+        )
+
+        assert registration.status_code == 201
+
+        response = client.post(
+            "/auth/login",
+            data={
+                "username": email,
+                "password": "WrongPassword123!"
+            }
+        )
+
+        assert response.status_code == 401
+
+    finally:
+        cleanup_test_user(email)
